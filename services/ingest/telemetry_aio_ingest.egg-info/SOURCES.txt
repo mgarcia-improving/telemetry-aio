@@ -1,0 +1,13 @@
+pyproject.toml
+app/__init__.py
+app/config.py
+app/database.py
+app/main.py
+app/models.py
+app/schemas.py
+app/service.py
+telemetry_aio_ingest.egg-info/PKG-INFO
+telemetry_aio_ingest.egg-info/SOURCES.txt
+telemetry_aio_ingest.egg-info/dependency_links.txt
+telemetry_aio_ingest.egg-info/requires.txt
+telemetry_aio_ingest.egg-info/top_level.txt

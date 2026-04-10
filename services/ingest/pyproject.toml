@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "telemetry-aio-ingest"
+version = "0.1.0"
+description = "FastAPI ingestion service for multi-provider LLM telemetry"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115.2,<1.0.0",
+  "uvicorn[standard]>=0.30.6,<1.0.0",
+  "sqlalchemy>=2.0.35,<3.0.0",
+  "pydantic-settings>=2.5.2,<3.0.0",
+  "httpx>=0.27.2,<1.0.0",
+  "python-dotenv>=1.0.1,<2.0.0",
+  "psycopg[binary]>=3.2.3,<4.0.0",
+  "redis>=5.1.1,<6.0.0"
+]
+
+[tool.setuptools]
+packages = ["app"]

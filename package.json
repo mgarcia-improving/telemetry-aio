@@ -1,0 +1,20 @@
+{
+  "name": "telemetry-aio",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "npm@10.5.2",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev --workspace @telemetry-aio/web",
+    "build:web": "npm run build --workspace @telemetry-aio/web",
+    "lint:web": "npm run lint --workspace @telemetry-aio/web",
+    "typecheck:web": "npm run typecheck --workspace @telemetry-aio/web",
+    "typecheck:shared": "npm run typecheck --workspace @telemetry-aio/shared"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
