@@ -5,7 +5,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_serializer
 
-ProviderLiteral = Literal["anthropic", "openai", "google", "xai", "moonshot", "glm", "custom"]
+ProviderLiteral = Literal["anthropic", "openai", "google", "xai", "moonshot", "glm", "codeium", "custom"]
 SourceLiteral = Literal[
     "claude_code_cli",
     "claude_code_otel",
@@ -14,6 +14,7 @@ SourceLiteral = Literal[
     "provider_api",
     "jsonl_forwarder",
     "manual_import",
+    "windsurf_hooks",
 ]
 EventTypeLiteral = Literal[
     "prompt",

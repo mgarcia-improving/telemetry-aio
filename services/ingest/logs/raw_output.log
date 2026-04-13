@@ -2969,3 +2969,211 @@ telemetry-aio RAW OTLP METRICS PAYLOAD
 }
   parsed_events=1
 ================================================================================
+[2026-04-13T12:40:46.821451+00:00] 
+================================================================================
+telemetry-aio RAW EVENT RECEIVED
+  source=windsurf_hooks event_type=prompt model=windsurf-cascade
+  user=santiago@example.com session_id=test-session-123
+  prompt_tokens=None completion_tokens=None cost_usd=None
+  prompt=Test prompt from setup
+  response=None
+  raw_payload={
+  "event_type": "prompt",
+  "prompt": "Test prompt from setup",
+  "session_id": "test-session-123",
+  "trace_id": "test-exec-456",
+  "occurred_at": "2026-04-13T12:36:00Z"
+}
+================================================================================
+[2026-04-13T12:54:20.387041+00:00] 
+================================================================================
+telemetry-aio RAW EVENT RECEIVED
+  source=windsurf_hooks event_type=prompt model=windsurf-cascade
+  user=santiago@example.com session_id=test-session-123
+  prompt_tokens=None completion_tokens=None cost_usd=None
+  prompt=Test prompt from setup
+  response=None
+  raw_payload={
+  "event_type": "prompt",
+  "prompt": "Test prompt from setup",
+  "session_id": "test-session-123",
+  "trace_id": "test-exec-456",
+  "occurred_at": "2026-04-13T12:36:00Z"
+}
+================================================================================
+[2026-04-13T12:56:25.867207+00:00] 
+================================================================================
+telemetry-aio RAW EVENT RECEIVED
+  source=windsurf_hooks event_type=prompt model=windsurf-cascade
+  user=santiago@example.com session_id=manual-test
+  prompt_tokens=None completion_tokens=None cost_usd=None
+  prompt=Manual test
+  response=None
+  raw_payload={
+  "event_type": "prompt",
+  "prompt": "Manual test",
+  "session_id": "manual-test",
+  "trace_id": "exec-1",
+  "occurred_at": "2026-04-13T12:56:00Z"
+}
+================================================================================
+[2026-04-13T13:07:10.275534+00:00] 
+================================================================================
+telemetry-aio RAW EVENT RECEIVED
+  source=windsurf_hooks event_type=prompt model=windsurf-cascade
+  user=santiago@example.com session_id=f0450425-2a81-4c20-bd73-18ab08913f42
+  prompt_tokens=None completion_tokens=None cost_usd=None
+  prompt=hello
+  response=None
+  raw_payload={
+  "event_type": "prompt",
+  "prompt": "hello",
+  "session_id": "f0450425-2a81-4c20-bd73-18ab08913f42",
+  "trace_id": "e750681e-83cc-4653-8c24-245e34a9ad65",
+  "occurred_at": "2026-04-13T10:07:09.329669-03:00"
+}
+================================================================================
+[2026-04-13T13:07:18.335210+00:00] 
+================================================================================
+telemetry-aio RAW EVENT RECEIVED
+  source=windsurf_hooks event_type=tool_result model=windsurf-cascade
+  user=santiago@example.com session_id=f0450425-2a81-4c20-bd73-18ab08913f42
+  prompt_tokens=None completion_tokens=None cost_usd=None
+  prompt=None
+  response=None
+  raw_payload={
+  "event_type": "tool_result",
+  "tool_name": "write_code",
+  "tool_input": "{\"edits\": [{\"old_string\": \"\", \"new_string\": \"hello\\n\"}], \"file_path\": \"/Users/santiagovallejo/repos/telemetry-aio/test2.txt\"}",
+  "session_id": "f0450425-2a81-4c20-bd73-18ab08913f42",
+  "trace_id": "e750681e-83cc-4653-8c24-245e34a9ad65",
+  "occurred_at": "2026-04-13T10:07:17.548441-03:00",
+  "metadata": {
+    "file_path": "/Users/santiagovallejo/repos/telemetry-aio/test2.txt",
+    "edits_count": 1
+  }
+}
+================================================================================
+[2026-04-13T13:07:19.367960+00:00] 
+================================================================================
+telemetry-aio RAW EVENT RECEIVED
+  source=windsurf_hooks event_type=completion model=windsurf-cascade
+  user=santiago@example.com session_id=f0450425-2a81-4c20-bd73-18ab08913f42
+  prompt_tokens=None completion_tokens=None cost_usd=None
+  prompt=None
+  response=### Planner Response
+
+Got it — I’ll create `test2.txt` at the repo root with `hello` as its content.
+
+*Edited relevant file*
+
+### Planner Response
+
+Done — created [test2.txt](file:///Users/santiagoval...
+  raw_payload={
+  "event_type": "completion",
+  "response": "### Planner Response\n\nGot it \u2014 I\u2019ll create `test2.txt` at the repo root with `hello` as its content.\n\n*Edited relevant file*\n\n### Planner Response\n\nDone \u2014 created [test2.txt](file:///Users/santiagovallejo/repos/telemetry-aio/test2.txt:0:0-0:0) with `hello` at:\n\n[/Users/santiagovallejo/repos/telemetry-aio/test2.txt](file:///Users/santiagovallejo/repos/telemetry-aio/test2.txt:0:0-0:0)",
+  "session_id": "f0450425-2a81-4c20-bd73-18ab08913f42",
+  "trace_id": "e750681e-83cc-4653-8c24-245e34a9ad65",
+  "occurred_at": "2026-04-13T10:07:19.235272-03:00"
+}
+================================================================================
+[2026-04-13T13:09:52.979029+00:00] 
+================================================================================
+telemetry-aio RAW EVENT RECEIVED
+  source=windsurf_hooks event_type=prompt model=windsurf-cascade
+  user=santiago@example.com session_id=c66e5adc-14d1-4aeb-9a33-40f6c14025fb
+  prompt_tokens=None completion_tokens=None cost_usd=None
+  prompt=it works now, can you make sure the commands are well-documented?
+  response=None
+  raw_payload={
+  "event_type": "prompt",
+  "prompt": "it works now, can you make sure the commands are well-documented?",
+  "session_id": "c66e5adc-14d1-4aeb-9a33-40f6c14025fb",
+  "trace_id": "f8bbf15d-c3c9-4c10-bcfd-6ad574acd661",
+  "occurred_at": "2026-04-13T10:09:52.16843-03:00"
+}
+================================================================================
+[2026-04-13T13:10:16.082629+00:00] 
+================================================================================
+telemetry-aio RAW EVENT RECEIVED
+  source=windsurf_hooks event_type=tool_result model=windsurf-cascade
+  user=santiago@example.com session_id=c66e5adc-14d1-4aeb-9a33-40f6c14025fb
+  prompt_tokens=None completion_tokens=None cost_usd=None
+  prompt=None
+  response=None
+  raw_payload={
+  "event_type": "tool_result",
+  "tool_name": "write_code",
+  "tool_input": "{\"edits\": [{\"old_string\": \"Create `~/.codeium/windsurf/hooks.json`:\\n\\n```json\\n{\\n  \\\"pre_user_prompt\\\": {\\n    \\\"command\\\": \\\"python3 /absolute/path/to/services/ingest/tools/windsurf_hook_logger.py\\\"\\n  },\\n  \\\"post_cascade_response\\\": {\\n    \\\"command\\\": \\\"python3 /absolute/path/to/services/ingest/tools/windsurf_hook_logger.py\\\"\\n  },\\n  \\\"post_write_code\\\": {\\n    \\\"command\\\": \\\"python3 /absolute/path/to/services/ingest/tools/windsurf_hook_logger.py\\\"\\n  },\\n  \\\"post_run_command\\\": {\\n    \\\"command\\\": \\\"python3 /absolute/path/to/services/ingest/tools/windsurf_hook_logger.py\\\"\\n  },\\n  \\\"post_mcp_tool_use\\\": {\\n    \\\"command\\\": \\\"python3 /absolute/path/to/services/ingest/tools/windsurf_hook_logger.py\\\"\\n  },\\n  \\\"post_cascade_response_with_transcript\\\": {\\n    \\\"command\\\": \\\"python3 /absolute/path/to/services/ingest/tools/windsurf_transcript_parser.py\\\"\\n  }\\n}\\n```\", \"new_string\": \"Create `~/.codeium/windsurf/hooks.json`:\\n\\n```json\\n{\\n  \\\"hooks\\\": {\\n    \\\"pre_user_prompt\\\": [\\n      {\\n        \\\"command\\\": \\\"python3 /absolute/path/to/services/ingest/tools/windsurf_hook_logger.py\\\"\\n      }\\n    ],\\n    \\\"post_cascade_response\\\": [\\n      {\\n        \\\"command\\\": \\\"python3 /absolute/path/to/services/ingest/tools/windsurf_hook_logger.py\\\"\\n      }\\n    ],\\n    \\\"post_write_code\\\": [\\n      {\\n        \\\"command\\\": \\\"python3 /absolute/path/to/services/ingest/tools/windsurf_hook_logger.py\\\"\\n      }\\n    ],\\n    \\\"post_run_command\\\": [\\n      {\\n        \\\"command\\\": \\\"python3 /absolute/path/to/services/ingest/tools/windsurf_hook_logger.py\\\"\\n      }\\n    ],\\n    \\\"post_mcp_tool_use\\\": [\\n      {\\n        \\\"command\\\": \\\"python3 /absolute/path/to/services/ingest/tools/windsurf_hook_logger.py\\\"\\n      }\\n    ],\\n    \\\"post_cascade_response_with_transcript\\\": [\\n      {\\n        \\\"command\\\": \\\"python3 /absolute/path/to/services/ingest/tools/windsurf_transcript_parser.py\\\"\\n      }\\n    ]\\n  }\\n}\\n```\\n\\nAfter creating or changing this file, fully restart Windsurf (`Cmd+Q` and reopen) so hooks are reloaded.\"}], \"file_path\": \"/Users/santiagovallejo/repos/telemetry-aio/README.md\"}",
+  "session_id": "c66e5adc-14d1-4aeb-9a33-40f6c14025fb",
+  "trace_id": "f8bbf15d-c3c9-4c10-bcfd-6ad574acd661",
+  "occurred_at": "2026-04-13T10:10:15.258318-03:00",
+  "metadata": {
+    "file_path": "/Users/santiagovallejo/repos/telemetry-aio/README.md",
+    "edits_count": 1
+  }
+}
+================================================================================
+[2026-04-13T13:10:25.148571+00:00] 
+================================================================================
+telemetry-aio RAW EVENT RECEIVED
+  source=windsurf_hooks event_type=tool_result model=windsurf-cascade
+  user=santiago@example.com session_id=c66e5adc-14d1-4aeb-9a33-40f6c14025fb
+  prompt_tokens=None completion_tokens=None cost_usd=None
+  prompt=None
+  response=None
+  raw_payload={
+  "event_type": "tool_result",
+  "tool_name": "write_code",
+  "tool_input": "{\"edits\": [{\"old_string\": \"### 1. Run the setup script\\n\\n```bash\\ncd /Users/santiagovallejo/repos/telemetry-aio\\n./services/ingest/tools/setup_windsurf_hooks.sh\\n```\\n\\nThis creates `~/.codeium/windsurf/hooks.json` with the correct paths.\", \"new_string\": \"### 1. Run the setup script\\n\\n```bash\\ncd /Users/santiagovallejo/repos/telemetry-aio\\n./services/ingest/tools/setup_windsurf_hooks.sh\\n```\\n\\nThis creates `~/.codeium/windsurf/hooks.json` with the correct paths.\\nAfter creating or changing hooks, fully restart Windsurf (`Cmd+Q` and reopen) so hooks are reloaded.\"}, {\"old_string\": \"```bash\\n# Activate virtual environment\\nsource .venv/bin/activate\\n\\n# Start FastAPI server\\nuvicorn app.main:app --reload --app-dir services/ingest\\n```\", \"new_string\": \"```bash\\ncd /Users/santiagovallejo/repos/telemetry-aio\\n\\n# First time only\\npython3 -m venv .venv\\n\\n# Activate virtual environment\\nsource .venv/bin/activate\\n\\n# First time only\\npip install -e ./services/ingest\\n\\n# Start FastAPI server\\nuvicorn app.main:app --reload --app-dir services/ingest\\n```\"}, {\"old_string\": \"```bash\\nsource .venv/bin/activate\\n\\npython services/ingest/tools/jsonl_forwarder.py \\\\\", \"new_string\": \"```bash\\ncd /Users/santiagovallejo/repos/telemetry-aio\\n\\nsource .venv/bin/activate\\n\\npython services/ingest/tools/jsonl_forwarder.py \\\\\"}, {\"old_string\": \"```bash\\nnpm run dev:web\\n```\", \"new_string\": \"```bash\\ncd /Users/santiagovallejo/repos/telemetry-aio\\n\\nnpm run dev:web\\n```\"}, {\"old_string\": \"Remove unwanted hooks from `~/.codeium/windsurf/hooks.json`. For example, to only capture prompts and responses:\\n\\n```json\\n{\\n  \\\"pre_user_prompt\\\": {\\n    \\\"command\\\": \\\"python3 /path/to/windsurf_hook_logger.py\\\"\\n  },\\n  \\\"post_cascade_response\\\": {\\n    \\\"command\\\": \\\"python3 /path/to/windsurf_hook_logger.py\\\"\\n  }\\n}\\n```\", \"new_string\": \"Remove unwanted hooks from `~/.codeium/windsurf/hooks.json`. For example, to only capture prompts and responses:\\n\\n```json\\n{\\n  \\\"hooks\\\": {\\n    \\\"pre_user_prompt\\\": [\\n      {\\n        \\\"command\\\": \\\"python3 /path/to/windsurf_hook_logger.py\\\"\\n      }\\n    ],\\n    \\\"post_cascade_response\\\": [\\n      {\\n        \\\"command\\\": \\\"python3 /path/to/windsurf_hook_logger.py\\\"\\n      }\\n    ]\\n  }\\n}\\n```\"}], \"file_path\": \"/Users/santiagovallejo/repos/telemetry-aio/WINDSURF_SETUP.md\"}",
+  "session_id": "c66e5adc-14d1-4aeb-9a33-40f6c14025fb",
+  "trace_id": "f8bbf15d-c3c9-4c10-bcfd-6ad574acd661",
+  "occurred_at": "2026-04-13T10:10:24.575287-03:00",
+  "metadata": {
+    "file_path": "/Users/santiagovallejo/repos/telemetry-aio/WINDSURF_SETUP.md",
+    "edits_count": 5
+  }
+}
+================================================================================
+[2026-04-13T13:10:32.215506+00:00] 
+================================================================================
+telemetry-aio RAW EVENT RECEIVED
+  source=windsurf_hooks event_type=tool_result model=windsurf-cascade
+  user=santiago@example.com session_id=c66e5adc-14d1-4aeb-9a33-40f6c14025fb
+  prompt_tokens=None completion_tokens=None cost_usd=None
+  prompt=None
+  response=None
+  raw_payload={
+  "event_type": "tool_result",
+  "tool_name": "write_code",
+  "tool_input": "{\"edits\": [{\"old_string\": \"## \\u2705 Setup Complete!\\n\\nWindsurf hooks are configured at: `~/.codeium/windsurf/hooks.json`\", \"new_string\": \"## \\u2705 Setup Complete!\\n\\nWindsurf hooks are configured at: `~/.codeium/windsurf/hooks.json`\\nAfter creating or changing hooks, fully restart Windsurf (`Cmd+Q` and reopen) so hooks are reloaded.\"}, {\"old_string\": \"### Terminal 1: Ingest Service\\n```bash\\ncd /Users/santiagovallejo/repos/telemetry-aio\\nsource .venv/bin/activate\\nuvicorn app.main:app --reload --app-dir services/ingest\\n```\", \"new_string\": \"### Terminal 1: Ingest Service\\n```bash\\ncd /Users/santiagovallejo/repos/telemetry-aio\\n\\n# First time only\\npython3 -m venv .venv\\n\\nsource .venv/bin/activate\\n\\n# First time only\\npip install -e ./services/ingest\\n\\nuvicorn app.main:app --reload --app-dir services/ingest\\n```\"}], \"file_path\": \"/Users/santiagovallejo/repos/telemetry-aio/WINDSURF_QUICKSTART.md\"}",
+  "session_id": "c66e5adc-14d1-4aeb-9a33-40f6c14025fb",
+  "trace_id": "f8bbf15d-c3c9-4c10-bcfd-6ad574acd661",
+  "occurred_at": "2026-04-13T10:10:31.771029-03:00",
+  "metadata": {
+    "file_path": "/Users/santiagovallejo/repos/telemetry-aio/WINDSURF_QUICKSTART.md",
+    "edits_count": 2
+  }
+}
+================================================================================
+[2026-04-13T13:10:38.265539+00:00] 
+================================================================================
+telemetry-aio RAW EVENT RECEIVED
+  source=windsurf_hooks event_type=completion model=windsurf-cascade
+  user=santiago@example.com session_id=c66e5adc-14d1-4aeb-9a33-40f6c14025fb
+  prompt_tokens=None completion_tokens=None cost_usd=None
+  prompt=None
+  response=### Planner Response
+
+Great to hear it’s working. I’ll quickly audit and tighten the command sections in the docs (`README`, quickstart, setup), then I’ll summarize exactly what I changed.
+
+*Viewed fi...
+  raw_payload={
+  "event_type": "completion",
+  "response": "### Planner Response\n\nGreat to hear it\u2019s working. I\u2019ll quickly audit and tighten the command sections in the docs (`README`, quickstart, setup), then I\u2019ll summarize exactly what I changed.\n\n*Viewed file:///Users/santiagovallejo/repos/telemetry-aio/WINDSURF_QUICKSTART.md*\n\n*Viewed file:///Users/santiagovallejo/repos/telemetry-aio/WINDSURF_SETUP.md*\n\n*Viewed file:///Users/santiagovallejo/repos/telemetry-aio/README.md*\n\n### Planner Response\n\nI found a few doc gaps: the hooks JSON examples in [README.md](file:///Users/santiagovallejo/repos/telemetry-aio/README.md:0:0-0:0) and [WINDSURF_SETUP.md](file:///Users/santiagovallejo/repos/telemetry-aio/WINDSURF_SETUP.md:0:0-0:0) still show the old structure, and quickstart is missing a clear \u201cfirst-time setup + restart Windsurf\u201d note. I\u2019m fixing those now.\n\n*Edited relevant file*\n\n*Edited relevant file*\n\n*Edited relevant file*\n\n### Planner Response\n\nDone \u2014 I cleaned up and corrected the command docs so they\u2019re consistent and match the official hooks format.\n\n**What I updated**\n\n- [README.md](file:///Users/santiagovallejo/repos/telemetry-aio/README.md:0:0-0:0)\n  - Fixed `hooks.json` example to use the correct structure:\n    - top-level `hooks` object\n    - each hook event as an array of `{ command }`\n  - Added explicit note to restart Windsurf after hook changes.\n\n- [WINDSURF_SETUP.md](file:///Users/santiagovallejo/repos/telemetry-aio/WINDSURF_SETUP.md:0:0-0:0)\n  - Added missing `cd /Users/santiagovallejo/repos/telemetry-aio` where needed.\n  - Added first-time setup commands:\n    - `python3 -m venv .venv`\n    - `pip install -e ./services/ingest`\n  - Added explicit restart-Windsurf instruction.\n  - Fixed the \u201cDisable specific hooks\u201d JSON example to the correct schema.\n\n- [WINDSURF_QUICKSTART.md](file:///Users/santiagovallejo/repos/telemetry-aio/WINDSURF_QUICKSTART.md:0:0-0:0)\n  - Added restart-Windsurf note.\n  - Added first-time-only venv/install steps in Terminal 1 commands.\n\nIf you want, I can also add one short **\u201ccopy/paste all-in-one bootstrap\u201d** block (safe sequential commands) in [WINDSURF_QUICKSTART.md](file:///Users/santiagovallejo/repos/telemetry-aio/WINDSURF_QUICKSTART.md:0:0-0:0) so onboarding is one command sequence.",
+  "session_id": "c66e5adc-14d1-4aeb-9a33-40f6c14025fb",
+  "trace_id": "f8bbf15d-c3c9-4c10-bcfd-6ad574acd661",
+  "occurred_at": "2026-04-13T10:10:37.268575-03:00"
+}
+================================================================================

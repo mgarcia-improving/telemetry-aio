@@ -1,6 +1,15 @@
 import { z } from "zod";
 
-export const providerSchema = z.enum(["anthropic", "openai", "google", "xai", "moonshot", "glm", "custom"]);
+export const providerSchema = z.enum([
+  "anthropic",
+  "openai",
+  "google",
+  "xai",
+  "moonshot",
+  "glm",
+  "codeium",
+  "custom",
+]);
 
 export const sourceSchema = z.enum([
   "claude_code_cli",
@@ -10,6 +19,7 @@ export const sourceSchema = z.enum([
   "provider_api",
   "jsonl_forwarder",
   "manual_import",
+  "windsurf_hooks",
 ]);
 
 export const eventTypeSchema = z.enum([
@@ -120,8 +130,15 @@ export const overviewResponseSchema = z.object({
 });
 
 export const displayEventTypeSchema = z.enum([
-  "prompt", "completion", "tool_call", "tool_result",
-  "session_start", "session_end", "error", "usage_snapshot", "turn",
+  "prompt",
+  "completion",
+  "tool_call",
+  "tool_result",
+  "session_start",
+  "session_end",
+  "error",
+  "usage_snapshot",
+  "turn",
 ]);
 
 export const eventFilterSchema = z.object({
@@ -160,5 +177,10 @@ export const supportedProviders = [
     id: "google",
     label: "Gemini",
     description: "Google CLI and API telemetry",
+  },
+  {
+    id: "codeium",
+    label: "Windsurf",
+    description: "Windsurf Cascade Hooks telemetry",
   },
 ] as const;

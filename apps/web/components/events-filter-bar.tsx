@@ -23,6 +23,7 @@ const PROVIDERS = [
   { value: "xai", label: "xAI" },
   { value: "moonshot", label: "Moonshot" },
   { value: "glm", label: "GLM" },
+  { value: "codeium", label: "Windsurf" },
   { value: "custom", label: "Custom" },
 ] as const;
 
@@ -34,6 +35,7 @@ const SOURCES = [
   { value: "provider_api", label: "Provider API" },
   { value: "jsonl_forwarder", label: "JSONL Forwarder" },
   { value: "manual_import", label: "Manual Import" },
+  { value: "windsurf_hooks", label: "Windsurf Hooks" },
 ] as const;
 
 const SORT_OPTIONS = [
@@ -65,7 +67,8 @@ export function EventsFilterBar() {
   const sortBy = searchParams.get("sort_by") ?? "date";
   const sortDir = searchParams.get("sort_dir") ?? "desc";
   const hasError = searchParams.get("has_error");
-  const errorFilter = hasError === "true" ? "errors" : hasError === "false" ? "clean" : "all";
+  const errorFilter =
+    hasError === "true" ? "errors" : hasError === "false" ? "clean" : "all";
 
   const updateParams = useCallback(
     (updates: Record<string, string | null>) => {
@@ -111,7 +114,9 @@ export function EventsFilterBar() {
               key={option.value}
               label={option.label}
               active={activeEventTypes.has(option.value)}
-              onClick={() => toggleMulti("event_type", activeEventTypes, option.value)}
+              onClick={() =>
+                toggleMulti("event_type", activeEventTypes, option.value)
+              }
             />
           ))}
         </FilterGroup>
@@ -123,7 +128,9 @@ export function EventsFilterBar() {
               key={option.value}
               label={option.label}
               active={activeProviders.has(option.value)}
-              onClick={() => toggleMulti("provider", activeProviders, option.value)}
+              onClick={() =>
+                toggleMulti("provider", activeProviders, option.value)
+              }
             />
           ))}
         </FilterGroup>
@@ -143,11 +150,15 @@ export function EventsFilterBar() {
         {/* Row: user email, error filter, sort */}
         <div className="flex flex-wrap items-end gap-4">
           <div className="min-w-[200px] flex-1">
-            <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-500">User email</label>
+            <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+              User email
+            </label>
             <input
               type="text"
               value={userEmail}
-              onChange={(e) => updateParams({ user_email: e.target.value || null })}
+              onChange={(e) =>
+                updateParams({ user_email: e.target.value || null })
+              }
               placeholder="Filter by email..."
               className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-slate-500 outline-none transition focus:border-teal-500/40 focus:bg-teal-500/5"
             />
@@ -161,7 +172,12 @@ export function EventsFilterBar() {
                 active={errorFilter === option.value}
                 onClick={() =>
                   updateParams({
-                    has_error: option.value === "errors" ? "true" : option.value === "clean" ? "false" : null,
+                    has_error:
+                      option.value === "errors"
+                        ? "true"
+                        : option.value === "clean"
+                          ? "false"
+                          : null,
                   })
                 }
               />
@@ -169,7 +185,9 @@ export function EventsFilterBar() {
           </FilterGroup>
 
           <div>
-            <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-500">Sort by</label>
+            <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+              Sort by
+            </label>
             <div className="flex items-center gap-1.5">
               <div className="flex rounded-xl border border-white/10 bg-white/5">
                 {SORT_OPTIONS.map((option) => (
@@ -187,11 +205,19 @@ export function EventsFilterBar() {
                 ))}
               </div>
               <button
-                onClick={() => updateParams({ sort_dir: sortDir === "desc" ? "asc" : "desc" })}
+                onClick={() =>
+                  updateParams({
+                    sort_dir: sortDir === "desc" ? "asc" : "desc",
+                  })
+                }
                 className="rounded-xl border border-white/10 bg-white/5 p-2 text-slate-400 transition hover:text-white"
                 title={sortDir === "desc" ? "Descending" : "Ascending"}
               >
-                {sortDir === "desc" ? <ArrowDownAZ className="h-4 w-4" /> : <ArrowUpAZ className="h-4 w-4" />}
+                {sortDir === "desc" ? (
+                  <ArrowDownAZ className="h-4 w-4" />
+                ) : (
+                  <ArrowUpAZ className="h-4 w-4" />
+                )}
               </button>
             </div>
           </div>
@@ -201,16 +227,34 @@ export function EventsFilterBar() {
   );
 }
 
-function FilterGroup({ label, children, inline }: { label: string; children: React.ReactNode; inline?: boolean }) {
+function FilterGroup({
+  label,
+  children,
+  inline,
+}: {
+  label: string;
+  children: React.ReactNode;
+  inline?: boolean;
+}) {
   return (
     <div className={inline ? "" : ""}>
-      <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-500">{label}</label>
+      <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+        {label}
+      </label>
       <div className="flex flex-wrap gap-1.5">{children}</div>
     </div>
   );
 }
 
-function Pill({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
+function Pill({
+  label,
+  active,
+  onClick,
+}: {
+  label: string;
+  active: boolean;
+  onClick: () => void;
+}) {
   return (
     <button
       onClick={onClick}

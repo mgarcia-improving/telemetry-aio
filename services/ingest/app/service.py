@@ -39,6 +39,7 @@ PROVIDER_LABELS = {
     "xai": "Grok",
     "moonshot": "Kimi",
     "glm": "GLM",
+    "codeium": "Windsurf",
     "custom": "Custom",
 }
 
@@ -46,6 +47,7 @@ DEFAULT_MODELS = {
     "anthropic": ["claude-3-7-sonnet", "claude-3-5-sonnet"],
     "openai": ["gpt-4o", "o3-mini"],
     "google": ["gemini-2.5-pro", "gemini-2.0-flash"],
+    "codeium": ["claude-3.5-sonnet", "gpt-4o", "windsurf-cascade"],
 }
 
 CLAUDE_CODE_OTEL_SOURCE = "claude_code_otel"

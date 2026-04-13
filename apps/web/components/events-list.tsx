@@ -16,8 +16,12 @@ export function EventsList({ events }: EventsListProps) {
         <div className="mb-4 rounded-2xl border border-white/10 bg-white/5 p-4">
           <Terminal className="h-8 w-8 text-slate-500" />
         </div>
-        <p className="text-lg font-medium text-slate-300">No events match your filters</p>
-        <p className="mt-2 text-sm text-slate-500">Try adjusting the filter criteria or clearing all filters.</p>
+        <p className="text-lg font-medium text-slate-300">
+          No events match your filters
+        </p>
+        <p className="mt-2 text-sm text-slate-500">
+          Try adjusting the filter criteria or clearing all filters.
+        </p>
       </div>
     );
   }
@@ -40,13 +44,20 @@ function EventCard({ event }: { event: RecentEvent }) {
     <div className="group rounded-[28px] border border-white/10 bg-slate-900/70 p-5 shadow-glow transition hover:border-white/15">
       {/* Header */}
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <EventTypeBadge type={event.eventType} hasError={Boolean(event.errorMessage)} />
+        <EventTypeBadge
+          type={event.eventType}
+          hasError={Boolean(event.errorMessage)}
+        />
         {event.skillName ? <SkillBadge name={event.skillName} /> : null}
-        <span className="text-sm font-medium capitalize text-white">{event.provider}</span>
+        <span className="text-sm font-medium capitalize text-white">
+          {event.provider}
+        </span>
         <span className="text-sm text-slate-500">/</span>
         <span className="text-sm text-slate-400">{event.model}</span>
         <div className="ml-auto flex items-center gap-2">
-          <time className="text-xs text-slate-500">{new Date(event.occurredAt).toLocaleString()}</time>
+          <time className="text-xs text-slate-500">
+            {new Date(event.occurredAt).toLocaleString()}
+          </time>
           {event.errorMessage ? (
             <AlertCircle className="h-4 w-4 text-rose-400" />
           ) : (
@@ -60,33 +71,48 @@ function EventCard({ event }: { event: RecentEvent }) {
         <div className="space-y-3">
           {/* Prompt block */}
           <div>
-            <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-500">Prompt</label>
+            <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+              Prompt
+            </label>
             {hasPrompt ? (
               <div className="rounded-2xl border border-white/5 bg-slate-950/60 p-4">
-                <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-100">{event.promptFull}</p>
+                <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-100">
+                  {event.promptFull}
+                </p>
               </div>
             ) : (
               <div className="rounded-2xl border border-dashed border-white/10 bg-slate-950/30 p-4">
-                <p className="text-sm italic text-slate-600">Prompt not captured for this event</p>
+                <p className="text-sm italic text-slate-600">
+                  Prompt not captured for this event
+                </p>
               </div>
             )}
           </div>
 
           {/* Response block */}
           <div>
-            <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-500">Response</label>
+            <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+              Response
+            </label>
             {hasResponse ? (
               <div className="rounded-2xl border border-white/5 bg-slate-950/60 p-4">
-                <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-100">{event.responseFull}</p>
+                <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-100">
+                  {event.responseFull}
+                </p>
               </div>
             ) : isOtel && !event.responseAvailable ? (
               <div className="flex items-start gap-2 rounded-2xl border border-dashed border-white/10 bg-slate-950/30 p-4">
                 <Info className="mt-0.5 h-4 w-4 shrink-0 text-slate-600" />
-                <p className="text-sm text-slate-600">Response not available &mdash; OTEL source does not include response text</p>
+                <p className="text-sm text-slate-600">
+                  Response not available &mdash; OTEL source does not include
+                  response text
+                </p>
               </div>
             ) : (
               <div className="rounded-2xl border border-dashed border-white/10 bg-slate-950/30 p-4">
-                <p className="text-sm italic text-slate-600">Response not captured for this event</p>
+                <p className="text-sm italic text-slate-600">
+                  Response not captured for this event
+                </p>
               </div>
             )}
           </div>
@@ -100,7 +126,10 @@ function EventCard({ event }: { event: RecentEvent }) {
 
           {/* Activity summary */}
           {event.activitySummary ? (
-            <p className="text-xs text-slate-500">{event.activitySummary} &middot; {event.eventCount} {event.eventCount === 1 ? "event" : "events"}</p>
+            <p className="text-xs text-slate-500">
+              {event.activitySummary} &middot; {event.eventCount}{" "}
+              {event.eventCount === 1 ? "event" : "events"}
+            </p>
           ) : null}
         </div>
 
@@ -111,31 +140,51 @@ function EventCard({ event }: { event: RecentEvent }) {
           <MetaRow label="Source" value={formatSource(event.source)} />
 
           <div>
-            <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-500">Tokens</label>
-            <p className="text-sm font-medium text-white">{formatNumber(event.totalTokens)} total</p>
+            <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+              Tokens
+            </label>
+            <p className="text-sm font-medium text-white">
+              {formatNumber(event.totalTokens)} total
+            </p>
             <div className="mt-1 space-y-0.5 text-xs text-slate-400">
-              <p>In: {formatNumber(event.inputTokens)} &middot; Out: {formatNumber(event.outputTokens)}</p>
+              <p>
+                In: {formatNumber(event.inputTokens)} &middot; Out:{" "}
+                {formatNumber(event.outputTokens)}
+              </p>
               {event.cacheReadTokens > 0 || event.cacheCreationTokens > 0 ? (
-                <p>Cache read: {formatNumber(event.cacheReadTokens)} &middot; Cache create: {formatNumber(event.cacheCreationTokens)}</p>
+                <p>
+                  Cache read: {formatNumber(event.cacheReadTokens)} &middot;
+                  Cache create: {formatNumber(event.cacheCreationTokens)}
+                </p>
               ) : null}
             </div>
           </div>
 
           <div className="flex gap-4">
             <div>
-              <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-500">Cost</label>
-              <p className="text-sm font-medium text-white">{formatCurrency(event.costUsd)}</p>
+              <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                Cost
+              </label>
+              <p className="text-sm font-medium text-white">
+                {formatCurrency(event.costUsd)}
+              </p>
             </div>
             <div>
-              <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-500">Latency</label>
-              <p className="text-sm font-medium text-white">{formatDuration(event.latencyMs)}</p>
+              <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                Latency
+              </label>
+              <p className="text-sm font-medium text-white">
+                {formatDuration(event.latencyMs)}
+              </p>
             </div>
           </div>
 
           {/* Tool tags */}
           {event.toolNames.length > 0 ? (
             <div>
-              <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-500">Tools</label>
+              <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                Tools
+              </label>
               <div className="flex flex-wrap gap-1">
                 {event.toolNames.map((tool) => (
                   <span
@@ -154,7 +203,13 @@ function EventCard({ event }: { event: RecentEvent }) {
   );
 }
 
-function EventTypeBadge({ type, hasError }: { type: string; hasError: boolean }) {
+function EventTypeBadge({
+  type,
+  hasError,
+}: {
+  type: string;
+  hasError: boolean;
+}) {
   const colors = hasError
     ? "border-rose-500/30 bg-rose-500/10 text-rose-300"
     : type === "turn"
@@ -164,7 +219,9 @@ function EventTypeBadge({ type, hasError }: { type: string; hasError: boolean })
         : "border-slate-500/30 bg-slate-500/10 text-slate-300";
 
   return (
-    <span className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide ${colors}`}>
+    <span
+      className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide ${colors}`}
+    >
       <Zap className="h-3 w-3" />
       {type.replaceAll("_", " ")}
     </span>
@@ -182,7 +239,9 @@ function SkillBadge({ name }: { name: string }) {
 function MetaRow({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <label className="mb-0.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-500">{label}</label>
+      <label className="mb-0.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+        {label}
+      </label>
       <p className="truncate text-sm text-white">{value}</p>
     </div>
   );
@@ -197,6 +256,7 @@ function formatSource(source: string): string {
     provider_api: "Provider API",
     jsonl_forwarder: "JSONL Forwarder",
     manual_import: "Manual Import",
+    windsurf_hooks: "Windsurf Hooks",
   };
   return labels[source] ?? source;
 }

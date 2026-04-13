@@ -1,6 +1,6 @@
 # telemetry-aio
 
-A multi-user telemetry platform for tracking LLM usage across CLI tools and APIs, starting with Claude Code and expanding to Codex and Gemini.
+A multi-user telemetry platform for tracking LLM usage across CLI tools and APIs, supporting Claude Code, Windsurf, Codex, and Gemini.
 
 ## Architecture
 
@@ -88,6 +88,70 @@ python services/ingest/tools/jsonl_forwarder.py \
   --project demo-project \
   --user-email you@example.com
 ```
+
+## Windsurf Cascade Hooks setup
+
+### 1. Configure Windsurf hooks
+
+Create `~/.codeium/windsurf/hooks.json`:
+
+```json
+{
+  "hooks": {
+    "pre_user_prompt": [
+      {
+        "command": "python3 /absolute/path/to/services/ingest/tools/windsurf_hook_logger.py"
+      }
+    ],
+    "post_cascade_response": [
+      {
+        "command": "python3 /absolute/path/to/services/ingest/tools/windsurf_hook_logger.py"
+      }
+    ],
+    "post_write_code": [
+      {
+        "command": "python3 /absolute/path/to/services/ingest/tools/windsurf_hook_logger.py"
+      }
+    ],
+    "post_run_command": [
+      {
+        "command": "python3 /absolute/path/to/services/ingest/tools/windsurf_hook_logger.py"
+      }
+    ],
+    "post_mcp_tool_use": [
+      {
+        "command": "python3 /absolute/path/to/services/ingest/tools/windsurf_hook_logger.py"
+      }
+    ],
+    "post_cascade_response_with_transcript": [
+      {
+        "command": "python3 /absolute/path/to/services/ingest/tools/windsurf_transcript_parser.py"
+      }
+    ]
+  }
+}
+```
+
+After creating or changing this file, fully restart Windsurf (`Cmd+Q` and reopen) so hooks are reloaded.
+
+### 2. Start the JSONL forwarder
+
+```bash
+python services/ingest/tools/jsonl_forwarder.py \
+  --file ~/.windsurf-telemetry.jsonl \
+  --ingest-url http://localhost:8000/api/v1/events \
+  --organization demo-org \
+  --project windsurf-personal \
+  --user-email you@example.com \
+  --provider codeium \
+  --source windsurf_hooks \
+  --model windsurf-cascade \
+  --follow
+```
+
+### 3. Use Windsurf normally
+
+All Cascade conversations will be automatically captured and forwarded to the telemetry dashboard.
 
 ## Deployment targets
 

@@ -4,6 +4,7 @@ app/config.py
 app/database.py
 app/main.py
 app/models.py
+app/otlp.py
 app/schemas.py
 app/service.py
 telemetry_aio_ingest.egg-info/PKG-INFO
