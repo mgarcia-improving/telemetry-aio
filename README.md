@@ -1,68 +1,69 @@
 # telemetry-aio
 
-A multi-user telemetry platform for tracking LLM usage across CLI tools and APIs, starting with Claude Code and expanding to Codex and Gemini.
+A multi-user telemetry platform for tracking LLM usage across CLI tools and APIs, with first-class Claude Code support.
+
+## Quick Start
+
+```bash
+npm run setup    # creates venv, installs deps, copies env files
+npm run dev      # starts both frontend (:3000) and backend (:8000)
+```
+
+Visit http://localhost:3000 to open the dashboard.
 
 ## Architecture
 
-- `apps/web` — Next.js dashboard with magic-link authentication flow and telemetry views
-- `packages/shared` — shared TypeScript event contracts and provider metadata
-- `services/ingest` — FastAPI ingestion service, normalization layer, analytics endpoints, and collector tools
-- `supabase/schema.sql` — Postgres schema for organizations, projects, memberships, telemetry events, and budgets
+- `apps/web` — Next.js dashboard with sidebar navigation, events explorer, sessions, and user analytics
+- `packages/shared` — shared TypeScript event contracts and Zod schemas
+- `services/ingest` — FastAPI ingestion service with OTEL parsing, hooks endpoint, pricing enrichment, and analytics
+- `supabase/schema.sql` — Postgres schema for organizations, projects, telemetry events, and budgets
 
-## MVP scope
+## Pages
 
-- Multi-user organizations and project-aware telemetry
-- Raw and normalized event storage
-- Claude CLI wrapper and JSONL forwarder for local ingestion
-- Real-time analytics cards, charts, and recent event views
-- Spend-limit visualization without hard enforcement
+| Route | Description |
+|-------|-------------|
+| `/` | Sign-in (Supabase magic link) |
+| `/dashboard` | Overview stats, charts, provider breakdown, recent events |
+| `/events` | Filterable event list with inline expandable rows showing raw prompt/response |
+| `/sessions` | Grouped sessions with aggregated usage |
+| `/users` | Per-user usage breakdown |
 
-## Local setup
+## Claude Code Integration
 
-### 1. Install web dependencies
+### Option 1: Hooks (Recommended)
 
-```bash
-npm install
+Configure Claude Code to send telemetry via hooks. Add to `~/.claude/settings.json` or `.claude/settings.json`:
+
+```json
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "",
+        "hooks": ["/absolute/path/to/telemetry-aio/telemetry-hook.sh"]
+      }
+    ]
+  }
+}
 ```
 
-### 2. Configure environment
-
-Copy `.env.example` into the files you need:
-
-- `apps/web/.env.local`
-- `services/ingest/.env`
-
-### 3. Start the web app
+Set environment variables in your shell:
 
 ```bash
-npm run dev:web
+export TELEMETRY_API_URL=http://localhost:8000
+export TELEMETRY_ORG_SLUG=demo-org
+export TELEMETRY_PROJECT_SLUG=demo-project
 ```
 
-### 4. Start the ingest service
+### Option 2: OTEL Exporter
 
-```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -e ./services/ingest
-uvicorn app.main:app --reload --app-dir services/ingest
+Configure Claude Code's OTEL exporter to send to the ingest service:
+
+```
+OTEL endpoint: http://localhost:8000/otlp/v1/logs
 ```
 
-## Minimum environment variables
-
-### Web
-
-- `NEXT_PUBLIC_APP_URL`
-- `NEXT_PUBLIC_INGEST_API_URL`
-- `NEXT_PUBLIC_SUPABASE_URL`
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-
-### Ingest service
-
-- `DATABASE_URL`
-- `TELEMETRY_CORS_ORIGINS`
-- `TELEMETRY_API_KEY_SALT`
-
-## Claude CLI wrapper example
+### Option 3: CLI Wrapper
 
 ```bash
 python services/ingest/tools/claude_cli_wrapper.py \
@@ -77,20 +78,45 @@ python services/ingest/tools/claude_cli_wrapper.py \
   -- claude --print "Summarize this repository"
 ```
 
-## JSONL forwarder example
+## Environment Variables
 
-```bash
-python services/ingest/tools/jsonl_forwarder.py \
-  --file /path/to/events.jsonl \
-  --ingest-url http://localhost:8000/api/v1/events \
-  --api-key demo-key \
-  --organization demo-org \
-  --project demo-project \
-  --user-email you@example.com
-```
+### Web (`apps/web/.env.local`)
 
-## Deployment targets
+| Variable | Default | Required |
+|----------|---------|----------|
+| `NEXT_PUBLIC_APP_URL` | `http://localhost:3000` | Yes |
+| `NEXT_PUBLIC_INGEST_API_URL` | `http://localhost:8000` | Yes |
+| `NEXT_PUBLIC_SUPABASE_URL` | — | No (demo mode without) |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | — | No (demo mode without) |
 
-- Vercel for `apps/web`
-- Railway for `services/ingest` and Redis
-- Supabase for Postgres and magic-link auth
+### Ingest Service (`services/ingest/.env`)
+
+| Variable | Default | Required |
+|----------|---------|----------|
+| `DATABASE_URL` | `sqlite:///./telemetry.db` | Yes |
+| `TELEMETRY_CORS_ORIGINS` | `http://localhost:3000` | Yes |
+| `TELEMETRY_API_KEY_SALT` | — | Yes |
+| `TELEMETRY_ALLOW_ANONYMOUS_INGEST` | `true` | No |
+| `TELEMETRY_BOOTSTRAP_API_KEY` | `demo-key` | No |
+| `TELEMETRY_BOOTSTRAP_ORGANIZATION_SLUG` | `demo-org` | No |
+
+## API Endpoints
+
+| Method | Path | Description |
+|--------|------|-------------|
+| `POST` | `/api/v1/events` | Ingest single telemetry event |
+| `POST` | `/api/v1/hooks/claude-code` | Claude Code hooks ingestion |
+| `GET` | `/api/v1/events` | List events with filters |
+| `GET` | `/api/v1/analytics/overview` | Dashboard summary |
+| `GET` | `/api/v1/sessions` | List sessions with aggregated stats |
+| `GET` | `/api/v1/users/usage` | Per-user usage breakdown |
+| `POST` | `/otlp/v1/logs` | OpenTelemetry logs ingestion |
+| `POST` | `/otlp/v1/metrics` | OpenTelemetry metrics ingestion |
+| `GET` | `/health` | Health check |
+
+## Deployment
+
+- **Frontend**: Vercel (Next.js)
+- **Backend**: Railway (FastAPI + Uvicorn)
+- **Database**: Supabase Postgres or Railway Postgres
+- **Auth**: Supabase Auth (magic-link)

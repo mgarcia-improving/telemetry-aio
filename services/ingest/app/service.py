@@ -28,7 +28,7 @@ from app.models import (
     UsageRollupHourly,
     User,
 )
-from app.schemas import BudgetView, EventIngestResponse, OverviewPoint, OverviewResponse, OverviewTotals, ProviderBreakdown, RecentEventOut, TelemetryEventIn
+from app.schemas import BudgetView, EventIngestResponse, OverviewPoint, OverviewResponse, OverviewTotals, ProviderBreakdown, RecentEventOut, SessionListItem, TelemetryEventIn, UserUsageItem
 
 settings = get_settings()
 
@@ -448,6 +448,12 @@ def store_event(
     completion_tokens = event.completion_tokens or 0
     total_tokens = event.total_tokens or prompt_tokens + completion_tokens
     cost_usd = event.cost_usd or 0.0
+    if cost_usd == 0.0 and (prompt_tokens or completion_tokens) and event.model:
+        from app.pricing import calculate_cost
+
+        calculated = calculate_cost(event.model, prompt_tokens, completion_tokens)
+        if calculated is not None:
+            cost_usd = calculated
     latency_ms = event.latency_ms or 0.0
 
     raw_event = RawEvent(
@@ -871,6 +877,7 @@ def get_recent_events(
     providers: list[str] | None = None,
     sources: list[str] | None = None,
     user_email: str | None = None,
+    session_id: str | None = None,
     has_error: bool | None = None,
     sort_by: str = "date",
     sort_dir: str = "desc",
@@ -883,6 +890,17 @@ def get_recent_events(
     raw_event_types = [et for et in event_types if et != "turn"] if event_types else None
 
     query = select(NormalizedEvent).where(NormalizedEvent.organization_id == organization.id)
+
+    if session_id:
+        from app.models import TelemetrySession as TS
+
+        session_row = db.scalar(
+            select(TS).where(TS.organization_id == organization.id, TS.session_external_id == session_id),
+        )
+        if session_row:
+            query = query.where(NormalizedEvent.session_id == session_row.id)
+        else:
+            return []
 
     if providers:
         query = query.where(NormalizedEvent.provider_id.in_(providers))
@@ -1094,3 +1112,144 @@ def reconcile_organization(db: Session, organization_slug: str) -> tuple[int, in
     budgets = sync_budget_snapshots(db, organization)
     db.commit()
     return hourly, daily, budgets
+
+
+def get_sessions_list(
+    db: Session,
+    organization_slug: str,
+    *,
+    user_email: str | None = None,
+    project_slug: str | None = None,
+    limit: int = 50,
+    offset: int = 0,
+) -> list[SessionListItem]:
+    slug = normalize_slug(organization_slug)
+    organization = db.scalar(select(Organization).where(Organization.slug == slug))
+    if not organization:
+        return []
+
+    query = select(TelemetrySession).where(TelemetrySession.organization_id == organization.id)
+
+    if project_slug:
+        project = db.scalar(
+            select(Project).where(Project.organization_id == organization.id, Project.slug == normalize_slug(project_slug)),
+        )
+        if not project:
+            return []
+        query = query.where(TelemetrySession.project_id == project.id)
+
+    if user_email:
+        user = db.scalar(select(User).where(User.email == user_email.lower()))
+        if not user:
+            return []
+        query = query.where(TelemetrySession.user_id == user.id)
+
+    sessions = db.scalars(query.order_by(TelemetrySession.updated_at.desc()).limit(limit).offset(offset)).all()
+
+    user_cache: dict[str, User] = {}
+    project_cache: dict[str, Project] = {}
+    results: list[SessionListItem] = []
+
+    for session in sessions:
+        if session.user_id not in user_cache:
+            user_cache[session.user_id] = db.get(User, session.user_id)
+        if session.project_id not in project_cache:
+            project_cache[session.project_id] = db.get(Project, session.project_id)
+
+        user_obj = user_cache[session.user_id]
+        project_obj = project_cache[session.project_id]
+
+        from sqlalchemy import func as sqlfunc
+
+        event_stats = db.execute(
+            select(
+                sqlfunc.count(NormalizedEvent.id).label("event_count"),
+                sqlfunc.coalesce(sqlfunc.sum(NormalizedEvent.total_tokens), 0).label("total_tokens"),
+                sqlfunc.coalesce(sqlfunc.sum(NormalizedEvent.cost_usd), 0).label("total_cost"),
+            ).where(NormalizedEvent.session_id == session.id),
+        ).one()
+
+        started = ensure_utc(session.started_at) if session.started_at else utcnow()
+        ended = ensure_utc(session.ended_at) if session.ended_at else ensure_utc(session.updated_at)
+        duration = max((ended - started).total_seconds(), 0)
+
+        results.append(
+            SessionListItem(
+                session_id=session.id,
+                session_external_id=session.session_external_id or session.id,
+                user_email=user_obj.email if user_obj else "unknown",
+                user_display_name=user_obj.display_name if user_obj else None,
+                model=session.model or "unknown",
+                source=session.source or "unknown",
+                provider=session.provider_id or "unknown",
+                project_slug=project_obj.slug if project_obj else "unknown",
+                event_count=event_stats.event_count,
+                total_tokens=event_stats.total_tokens,
+                total_cost=round(float(event_stats.total_cost), 4),
+                started_at=started,
+                ended_at=session.ended_at,
+                duration_seconds=round(duration, 1),
+            ),
+        )
+
+    return results
+
+
+def get_users_usage(db: Session, organization_slug: str) -> list[UserUsageItem]:
+    slug = normalize_slug(organization_slug)
+    organization = db.scalar(select(Organization).where(Organization.slug == slug))
+    if not organization:
+        return []
+
+    memberships = db.scalars(
+        select(Membership).where(Membership.organization_id == organization.id),
+    ).all()
+
+    from sqlalchemy import func as sqlfunc
+
+    results: list[UserUsageItem] = []
+    for membership in memberships:
+        user = db.get(User, membership.user_id)
+        if not user:
+            continue
+
+        stats = db.execute(
+            select(
+                sqlfunc.count(sqlfunc.distinct(NormalizedEvent.session_id)).label("total_sessions"),
+                sqlfunc.coalesce(sqlfunc.sum(NormalizedEvent.total_tokens), 0).label("total_tokens"),
+                sqlfunc.coalesce(sqlfunc.sum(NormalizedEvent.cost_usd), 0).label("total_cost"),
+                sqlfunc.max(NormalizedEvent.occurred_at).label("last_active"),
+            ).where(
+                NormalizedEvent.organization_id == organization.id,
+                NormalizedEvent.user_id == user.id,
+            ),
+        ).one()
+
+        if stats.total_sessions == 0:
+            continue
+
+        top_models_rows = db.execute(
+            select(NormalizedEvent.model, sqlfunc.count(NormalizedEvent.id).label("cnt"))
+            .where(NormalizedEvent.organization_id == organization.id, NormalizedEvent.user_id == user.id)
+            .group_by(NormalizedEvent.model)
+            .order_by(sqlfunc.count(NormalizedEvent.id).desc())
+            .limit(3),
+        ).all()
+
+        last_active = ensure_utc(stats.last_active) if stats.last_active else utcnow()
+
+        results.append(
+            UserUsageItem(
+                user_id=user.id,
+                email=user.email,
+                display_name=user.display_name,
+                total_sessions=stats.total_sessions,
+                total_tokens=stats.total_tokens,
+                total_cost=round(float(stats.total_cost), 4),
+                last_active=last_active,
+                top_models=[row.model for row in top_models_rows if row.model],
+            ),
+        )
+
+    results.sort(key=lambda u: u.total_cost, reverse=True)
+    return results

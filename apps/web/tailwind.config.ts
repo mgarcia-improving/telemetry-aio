@@ -10,19 +10,18 @@ const config: Config = {
     extend: {
       fontFamily: {
         sans: ["var(--font-jakarta)", "system-ui", "sans-serif"],
-        display: ["var(--font-syne)", "system-ui", "sans-serif"],
       },
       colors: {
-        surface: "#0a0f14",
-        panel: "#101820",
+        surface: "#ffffff",
+        panel: "#f8fafc",
         accent: "#14b8a6",
-        accentSoft: "#5eead4",
+        accentSoft: "#99f6e4",
         success: "#10b981",
         warning: "#f59e0b",
         danger: "#ef4444",
       },
       boxShadow: {
-        glow: "0 0 0 1px rgba(20, 184, 166, 0.3), 0 15px 30px rgba(2, 6, 23, 0.5)",
+        card: "0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.04)",
       },
     },
   },

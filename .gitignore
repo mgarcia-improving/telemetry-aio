@@ -18,3 +18,4 @@ venv
 telemetry.db
 services/ingest/telemetry.db
 .DS_Store
+.superpowers/

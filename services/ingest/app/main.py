@@ -24,11 +24,14 @@ def _log_raw(message: str) -> None:
     with open(RAW_LOG_PATH, "a") as f:
         f.write(entry)
 from app.otlp import parse_claude_code_otlp_logs, parse_claude_code_otlp_metrics
-from app.schemas import EventIngestResponse, OverviewResponse, ReconcileResponse, RecentEventOut, TelemetryEventIn
+from app.schemas import EventIngestResponse, OverviewResponse, ReconcileResponse, RecentEventOut, SessionListItem, TelemetryEventIn, UserUsageItem
 from app.service import (
     AuthorizationError,
+    detect_skill_name,
     get_overview,
     get_recent_events,
+    get_sessions_list,
+    get_users_usage,
     ingest_event,
     ingest_events_batch,
     initialize_database,
@@ -198,6 +201,7 @@ def list_events(
     provider: str | None = Query(default=None),
     source: str | None = Query(default=None),
     user_email: str | None = Query(default=None),
+    session_id: str | None = Query(default=None),
     has_error: bool | None = Query(default=None),
     sort_by: str = Query(default="date"),
     sort_dir: str = Query(default="desc"),
@@ -215,6 +219,7 @@ def list_events(
         providers=providers,
         sources=sources,
         user_email=user_email,
+        session_id=session_id,
         has_error=has_error,
         sort_by=sort_by if sort_by in ("date", "cost", "tokens", "latency") else "date",
         sort_dir=sort_dir if sort_dir in ("asc", "desc") else "desc",
@@ -242,3 +247,127 @@ def rebuild_aggregates(
         rebuilt_daily_rollups=daily,
         budget_snapshots_updated=budgets,
     )
+
+
+@app.post("/api/v1/hooks/claude-code")
+def ingest_claude_code_hook(
+    payload: dict[str, Any] = Body(...),
+    db: Session = Depends(get_db),
+    x_api_key: str | None = Header(default=None),
+) -> dict[str, Any]:
+    _log_raw(
+        f"\n{'='*80}\n"
+        f"telemetry-aio CLAUDE CODE HOOK RECEIVED\n"
+        f"  raw_payload={json.dumps(payload, indent=2, default=str)}\n"
+        f"{'='*80}"
+    )
+    occurred_at = datetime.fromisoformat(payload.get("timestamp", datetime.now(timezone.utc).isoformat()))
+
+    session_id = payload.get("session_id") or payload.get("sessionId") or "unknown"
+    user_email = payload.get("user_email") or payload.get("userEmail") or settings.bootstrap_user_email
+    user_display_name = payload.get("user_display_name") or payload.get("userDisplayName")
+    model = payload.get("model") or "claude-code"
+    organization_slug = payload.get("organization_slug") or payload.get("organizationSlug") or settings.bootstrap_organization_slug
+    project_slug = payload.get("project_slug") or payload.get("projectSlug") or settings.bootstrap_project_slug
+
+    prompt = payload.get("prompt")
+    response = payload.get("response")
+    tool_name = payload.get("tool_name") or payload.get("toolName")
+    tool_input = payload.get("tool_input") or payload.get("toolInput")
+    tool_output = payload.get("tool_output") or payload.get("toolOutput")
+    error_message = payload.get("error_message") or payload.get("errorMessage")
+
+    prompt_tokens = payload.get("prompt_tokens") or payload.get("promptTokens") or payload.get("input_tokens")
+    completion_tokens = payload.get("completion_tokens") or payload.get("completionTokens") or payload.get("output_tokens")
+    total_tokens = payload.get("total_tokens") or payload.get("totalTokens")
+    cost_usd = payload.get("cost_usd") or payload.get("costUsd")
+    latency_ms = payload.get("latency_ms") or payload.get("latencyMs")
+
+    if tool_name:
+        event_type = "tool_call"
+    elif error_message:
+        event_type = "error"
+    elif prompt:
+        event_type = "prompt"
+    elif response:
+        event_type = "completion"
+    else:
+        event_type = "usage_snapshot"
+
+    metadata = payload.get("metadata", {})
+    if not isinstance(metadata, dict):
+        metadata = {}
+    skill_name = detect_skill_name(prompt, metadata)
+    if skill_name:
+        metadata["skillName"] = skill_name
+    metadata["hookSource"] = "claude_code"
+
+    event = TelemetryEventIn(
+        organization_slug=organization_slug,
+        project_slug=project_slug,
+        provider="anthropic",
+        source="claude_code_hooks",
+        event_type=event_type,
+        model=model,
+        session_id=session_id,
+        user_email=user_email,
+        user_display_name=user_display_name,
+        prompt=prompt,
+        response=response,
+        prompt_tokens=int(prompt_tokens) if prompt_tokens is not None else None,
+        completion_tokens=int(completion_tokens) if completion_tokens is not None else None,
+        total_tokens=int(total_tokens) if total_tokens is not None else None,
+        cost_usd=float(cost_usd) if cost_usd is not None else None,
+        latency_ms=float(latency_ms) if latency_ms is not None else None,
+        error_message=error_message,
+        metadata=metadata,
+        tool_name=tool_name,
+        tool_input=str(tool_input) if tool_input is not None else None,
+        tool_output=str(tool_output) if tool_output is not None else None,
+        occurred_at=occurred_at,
+        raw_payload=payload,
+    )
+
+    try:
+        result = ingest_event(db, event, raw_api_key=x_api_key, idempotency_key=None)
+        return {
+            "status": "ok",
+            "rawEventId": result.raw_event_id,
+            "normalizedEventId": result.normalized_event_id,
+            "duplicate": result.duplicate,
+            "sessionId": session_id,
+            "skillName": skill_name,
+        }
+    except AuthorizationError as exc:
+        db.rollback()
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    except Exception as exc:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@app.get("/api/v1/sessions", response_model=list[SessionListItem])
+def list_sessions(
+    organization_slug: str = Query(default=settings.bootstrap_organization_slug),
+    user_email: str | None = Query(default=None),
+    project_slug: str | None = Query(default=None),
+    limit: int = Query(default=50, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
+    db: Session = Depends(get_db),
+) -> list[SessionListItem]:
+    return get_sessions_list(
+        db,
+        organization_slug=organization_slug,
+        user_email=user_email,
+        project_slug=project_slug,
+        limit=limit,
+        offset=offset,
+    )
+
+
+@app.get("/api/v1/users/usage", response_model=list[UserUsageItem])
+def users_usage(
+    organization_slug: str = Query(default=settings.bootstrap_organization_slug),
+    db: Session = Depends(get_db),
+) -> list[UserUsageItem]:
+    return get_users_usage(db, organization_slug=organization_slug)

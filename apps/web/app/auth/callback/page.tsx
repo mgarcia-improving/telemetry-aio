@@ -3,9 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { LoaderCircle, TriangleAlert } from "lucide-react";
+import { Loader2, AlertCircle } from "lucide-react";
 
-import { LogoMark } from "@/components/logo-mark";
 import { hasSupabaseConfig } from "@/lib/env";
 import { getSupabaseBrowserClient } from "@/lib/supabase-browser";
 
@@ -21,7 +20,7 @@ export default function AuthCallbackPage() {
   useEffect(() => {
     if (!hasSupabaseConfig) {
       setStatus("error");
-      setMessage("Supabase is not configured for this deployment yet.");
+      setMessage("Supabase is not configured.");
       return;
     }
 
@@ -56,18 +55,15 @@ export default function AuthCallbackPage() {
           }
           return;
         }
-
         if (data.session) {
           router.replace(next);
           return;
         }
-
         await new Promise((resolve) => window.setTimeout(resolve, 300));
       }
-
       if (active) {
         setStatus("error");
-        setMessage("We could not confirm the session from the magic link. Try sending a new link from the auth page.");
+        setMessage("Could not confirm the session. Try sending a new magic link.");
       }
     }
 
@@ -80,44 +76,36 @@ export default function AuthCallbackPage() {
   }, [errorDescription, next, router]);
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-3xl flex-col items-center justify-center px-6 py-10 text-center">
-      <div className="mb-8 flex items-center gap-3">
-        <LogoMark />
-        <div>
-          <p className="text-sm uppercase tracking-[0.28em] text-teal-200">telemetry-aio</p>
-          <p className="text-sm text-slate-400">Finishing your secure sign in</p>
-        </div>
-      </div>
-
-      <div className="w-full max-w-xl rounded-[32px] border border-white/10 bg-slate-900/80 p-8 shadow-glow backdrop-blur">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4">
+      <div className="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-8 text-center shadow-card">
         <div className="flex flex-col items-center gap-4">
           {status === "loading" ? (
-            <LoaderCircle className="h-10 w-10 animate-spin text-teal-300" />
+            <Loader2 className="h-8 w-8 animate-spin text-teal-500" />
           ) : (
-            <TriangleAlert className="h-10 w-10 text-amber-300" />
+            <AlertCircle className="h-8 w-8 text-amber-500" />
           )}
 
-          <h1 className="text-2xl font-semibold text-white">
+          <h1 className="text-lg font-semibold text-slate-900">
             {status === "loading" ? "Completing sign in" : "Sign-in issue"}
           </h1>
-          <p className="max-w-md text-sm leading-7 text-slate-300">{message}</p>
+          <p className="text-sm text-slate-500">{message}</p>
 
-          {status === "error" ? (
+          {status === "error" && (
             <div className="mt-2 flex items-center gap-3">
               <Link
-                href="/auth"
-                className="rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-white transition hover:bg-white/10"
+                href="/"
+                className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
               >
-                Return to auth
+                Try again
               </Link>
               <Link
                 href="/dashboard"
-                className="rounded-2xl bg-teal-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-teal-400"
+                className="rounded-lg bg-teal-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-teal-600"
               >
-                Open dashboard
+                Demo dashboard
               </Link>
             </div>
-          ) : null}
+          )}
         </div>
       </div>
     </main>

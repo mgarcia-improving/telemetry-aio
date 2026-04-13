@@ -2969,3 +2969,70 @@ telemetry-aio RAW OTLP METRICS PAYLOAD
 }
   parsed_events=1
 ================================================================================
+[2026-04-10T20:05:43.983988+00:00] 
+================================================================================
+telemetry-aio CLAUDE CODE HOOK RECEIVED
+  raw_payload={
+  "organization_slug": "demo-org",
+  "project_slug": "demo-project",
+  "user_email": "maurogarcia@local",
+  "session_id": "test-123",
+  "model": "claude-sonnet",
+  "source": "cursor_hooks",
+  "tool_name": "Read",
+  "metadata": {}
+}
+================================================================================
+[2026-04-10T20:06:04.484673+00:00] 
+================================================================================
+telemetry-aio CLAUDE CODE HOOK RECEIVED
+  raw_payload={
+  "organization_slug": "demo-org",
+  "project_slug": "demo-project",
+  "user_email": "test@local",
+  "session_id": "test-session",
+  "model": "cursor-agent",
+  "source": "cursor_hooks",
+  "tool_name": "Read",
+  "timestamp": "2026-04-10T20:00:00Z"
+}
+================================================================================
+[2026-04-10T20:06:27.377058+00:00] 
+================================================================================
+telemetry-aio CLAUDE CODE HOOK RECEIVED
+  raw_payload={
+  "organization_slug": "demo-org",
+  "project_slug": "demo-project",
+  "user_email": "maurogarcia@local",
+  "session_id": "df58a6bd-976d-4483-b428-14e5004e867c",
+  "model": "claude-4.6-opus-high-thinking",
+  "source": "cursor_hooks",
+  "metadata": {}
+}
+================================================================================
+[2026-04-10T20:06:37.151606+00:00] 
+================================================================================
+telemetry-aio CLAUDE CODE HOOK RECEIVED
+  raw_payload={
+  "organization_slug": "demo-org",
+  "project_slug": "demo-project",
+  "user_email": "test@local",
+  "session_id": "test-session",
+  "model": "cursor-agent",
+  "tool_name": "Read",
+  "timestamp": "2026-04-10T20:00:00Z"
+}
+================================================================================
+[2026-04-10T20:15:09.327412+00:00] 
+================================================================================
+telemetry-aio CLAUDE CODE HOOK RECEIVED
+  raw_payload={
+  "organization_slug": "demo-org",
+  "project_slug": "demo-project",
+  "user_email": "maurogarcia@local",
+  "session_id": "df58a6bd-976d-4483-b428-14e5004e867c",
+  "model": "claude-4.6-opus-high-thinking",
+  "source": "cursor_hooks",
+  "metadata": {}
+}
+================================================================================

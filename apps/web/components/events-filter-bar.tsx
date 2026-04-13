@@ -29,6 +29,7 @@ const PROVIDERS = [
 const SOURCES = [
   { value: "claude_code_otel", label: "Claude OTEL" },
   { value: "claude_code_cli", label: "Claude CLI" },
+  { value: "claude_code_hooks", label: "Claude Hooks" },
   { value: "codex_cli", label: "Codex CLI" },
   { value: "gemini_cli", label: "Gemini CLI" },
   { value: "provider_api", label: "Provider API" },
@@ -97,14 +98,13 @@ export function EventsFilterBar() {
   );
 
   return (
-    <div className="rounded-[28px] border border-white/10 bg-slate-900/70 p-5 shadow-glow">
+    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-card">
       <div className="mb-4 flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-slate-400">
         <SlidersHorizontal className="h-4 w-4" />
         Filters
       </div>
 
       <div className="space-y-4">
-        {/* Event Type */}
         <FilterGroup label="Event type">
           {EVENT_TYPES.map((option) => (
             <Pill
@@ -116,7 +116,6 @@ export function EventsFilterBar() {
           ))}
         </FilterGroup>
 
-        {/* Provider */}
         <FilterGroup label="Provider">
           {PROVIDERS.map((option) => (
             <Pill
@@ -128,7 +127,6 @@ export function EventsFilterBar() {
           ))}
         </FilterGroup>
 
-        {/* Source */}
         <FilterGroup label="Source">
           {SOURCES.map((option) => (
             <Pill
@@ -140,7 +138,6 @@ export function EventsFilterBar() {
           ))}
         </FilterGroup>
 
-        {/* Row: user email, error filter, sort */}
         <div className="flex flex-wrap items-end gap-4">
           <div className="min-w-[200px] flex-1">
             <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-500">User email</label>
@@ -149,7 +146,7 @@ export function EventsFilterBar() {
               value={userEmail}
               onChange={(e) => updateParams({ user_email: e.target.value || null })}
               placeholder="Filter by email..."
-              className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder-slate-500 outline-none transition focus:border-teal-500/40 focus:bg-teal-500/5"
+              className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none transition focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
             />
           </div>
 
@@ -171,16 +168,16 @@ export function EventsFilterBar() {
           <div>
             <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-500">Sort by</label>
             <div className="flex items-center gap-1.5">
-              <div className="flex rounded-xl border border-white/10 bg-white/5">
+              <div className="flex overflow-hidden rounded-lg border border-slate-200">
                 {SORT_OPTIONS.map((option) => (
                   <button
                     key={option.value}
                     onClick={() => updateParams({ sort_by: option.value })}
                     className={`px-3 py-2 text-xs font-medium transition ${
                       sortBy === option.value
-                        ? "bg-teal-500/15 text-teal-200"
-                        : "text-slate-400 hover:text-white"
-                    } ${option.value === "date" ? "rounded-l-xl" : ""} ${option.value === "latency" ? "rounded-r-xl" : ""}`}
+                        ? "bg-teal-50 text-teal-700"
+                        : "bg-white text-slate-500 hover:text-slate-900"
+                    }`}
                   >
                     {option.label}
                   </button>
@@ -188,7 +185,7 @@ export function EventsFilterBar() {
               </div>
               <button
                 onClick={() => updateParams({ sort_dir: sortDir === "desc" ? "asc" : "desc" })}
-                className="rounded-xl border border-white/10 bg-white/5 p-2 text-slate-400 transition hover:text-white"
+                className="rounded-lg border border-slate-200 bg-white p-2 text-slate-500 transition hover:text-slate-900"
                 title={sortDir === "desc" ? "Descending" : "Ascending"}
               >
                 {sortDir === "desc" ? <ArrowDownAZ className="h-4 w-4" /> : <ArrowUpAZ className="h-4 w-4" />}
@@ -214,10 +211,10 @@ function Pill({ label, active, onClick }: { label: string; active: boolean; onCl
   return (
     <button
       onClick={onClick}
-      className={`rounded-2xl border px-3 py-1.5 text-xs font-medium transition ${
+      className={`rounded-full border px-3 py-1.5 text-xs font-medium transition ${
         active
-          ? "border-teal-500/40 bg-teal-500/15 text-teal-200 shadow-sm shadow-teal-500/10"
-          : "border-white/10 bg-white/5 text-slate-400 hover:border-white/20 hover:text-slate-200"
+          ? "border-teal-200 bg-teal-50 text-teal-700"
+          : "border-slate-200 bg-white text-slate-500 hover:border-slate-300 hover:text-slate-700"
       }`}
     >
       {label}

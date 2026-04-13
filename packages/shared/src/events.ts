@@ -5,6 +5,7 @@ export const providerSchema = z.enum(["anthropic", "openai", "google", "xai", "m
 export const sourceSchema = z.enum([
   "claude_code_cli",
   "claude_code_otel",
+  "claude_code_hooks",
   "codex_cli",
   "gemini_cli",
   "provider_api",
@@ -66,7 +67,7 @@ export const recentEventSchema = z.object({
   source: z.string(),
   model: z.string(),
   eventType: z.string(),
-  userEmail: z.string().email(),
+  userEmail: z.string(),
   projectSlug: z.string(),
   occurredAt: z.string().datetime(),
   totalTokens: z.number(),
@@ -144,6 +145,37 @@ export type OverviewPoint = z.infer<typeof overviewPointSchema>;
 export type RecentEvent = z.infer<typeof recentEventSchema>;
 export type OverviewResponse = z.infer<typeof overviewResponseSchema>;
 export type EventFilter = z.infer<typeof eventFilterSchema>;
+
+export const sessionListItemSchema = z.object({
+  sessionId: z.string(),
+  sessionExternalId: z.string(),
+  userEmail: z.string(),
+  userDisplayName: z.string().nullable().default(null),
+  model: z.string(),
+  source: z.string(),
+  provider: z.string(),
+  projectSlug: z.string(),
+  eventCount: z.number(),
+  totalTokens: z.number(),
+  totalCost: z.number(),
+  startedAt: z.string(),
+  endedAt: z.string().nullable().default(null),
+  durationSeconds: z.number(),
+});
+
+export const userUsageItemSchema = z.object({
+  userId: z.string(),
+  email: z.string(),
+  displayName: z.string().nullable().default(null),
+  totalSessions: z.number(),
+  totalTokens: z.number(),
+  totalCost: z.number(),
+  lastActive: z.string(),
+  topModels: z.array(z.string()).default([]),
+});
+
+export type SessionListItem = z.infer<typeof sessionListItemSchema>;
+export type UserUsageItem = z.infer<typeof userUsageItemSchema>;
 
 export const supportedProviders = [
   {

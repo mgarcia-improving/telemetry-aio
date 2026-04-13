@@ -9,6 +9,7 @@ ProviderLiteral = Literal["anthropic", "openai", "google", "xai", "moonshot", "g
 SourceLiteral = Literal[
     "claude_code_cli",
     "claude_code_otel",
+    "claude_code_hooks",
     "codex_cli",
     "gemini_cli",
     "provider_api",
@@ -169,3 +170,61 @@ class ReconcileResponse(BaseModel):
     rebuilt_hourly_rollups: int
     rebuilt_daily_rollups: int
     budget_snapshots_updated: int
+
+
+class SessionListItem(BaseModel):
+    session_id: str = Field(serialization_alias="sessionId")
+    session_external_id: str = Field(serialization_alias="sessionExternalId")
+    user_email: str = Field(serialization_alias="userEmail")
+    user_display_name: str | None = Field(default=None, serialization_alias="userDisplayName")
+    model: str
+    source: str
+    provider: str
+    project_slug: str = Field(serialization_alias="projectSlug")
+    event_count: int = Field(serialization_alias="eventCount")
+    total_tokens: int = Field(serialization_alias="totalTokens")
+    total_cost: float = Field(serialization_alias="totalCost")
+    started_at: datetime = Field(serialization_alias="startedAt")
+    ended_at: datetime | None = Field(default=None, serialization_alias="endedAt")
+    duration_seconds: float = Field(serialization_alias="durationSeconds")
+
+    model_config = ConfigDict(populate_by_name=True)
+
+    @field_serializer("started_at")
+    def serialize_started_at(self, value: datetime) -> str:
+        if value.tzinfo is None:
+            value = value.replace(tzinfo=timezone.utc)
+        else:
+            value = value.astimezone(timezone.utc)
+        return value.isoformat().replace("+00:00", "Z")
+
+    @field_serializer("ended_at")
+    def serialize_ended_at(self, value: datetime | None) -> str | None:
+        if value is None:
+            return None
+        if value.tzinfo is None:
+            value = value.replace(tzinfo=timezone.utc)
+        else:
+            value = value.astimezone(timezone.utc)
+        return value.isoformat().replace("+00:00", "Z")
+
+
+class UserUsageItem(BaseModel):
+    user_id: str = Field(serialization_alias="userId")
+    email: str
+    display_name: str | None = Field(default=None, serialization_alias="displayName")
+    total_sessions: int = Field(serialization_alias="totalSessions")
+    total_tokens: int = Field(serialization_alias="totalTokens")
+    total_cost: float = Field(serialization_alias="totalCost")
+    last_active: datetime = Field(serialization_alias="lastActive")
+    top_models: list[str] = Field(default_factory=list, serialization_alias="topModels")
+
+    model_config = ConfigDict(populate_by_name=True)
+
+    @field_serializer("last_active")
+    def serialize_last_active(self, value: datetime) -> str:
+        if value.tzinfo is None:
+            value = value.replace(tzinfo=timezone.utc)
+        else:
+            value = value.astimezone(timezone.utc)
+        return value.isoformat().replace("+00:00", "Z")

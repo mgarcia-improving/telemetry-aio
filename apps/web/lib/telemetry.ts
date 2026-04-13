@@ -1,4 +1,4 @@
-import { overviewResponseSchema, recentEventSchema, type EventFilter, type OverviewResponse, type RecentEvent as SharedRecentEvent } from "@telemetry-aio/shared";
+import { overviewResponseSchema, recentEventSchema, sessionListItemSchema, userUsageItemSchema, type EventFilter, type OverviewResponse, type RecentEvent as SharedRecentEvent, type SessionListItem, type UserUsageItem } from "@telemetry-aio/shared";
 
 import { env } from "./env";
 
@@ -172,7 +172,8 @@ async function safeFetch<T>(input: string, schema?: { parse: (value: unknown) =>
 
     const payload = (await response.json()) as unknown;
     return schema ? schema.parse(payload) : (payload as T);
-  } catch {
+  } catch (err) {
+    console.error(`[telemetry] safeFetch failed for ${input}:`, err);
     return null;
   }
 }
@@ -237,4 +238,137 @@ export async function getEvents(
   }
 
   return { events, mode: "live" };
+}
+
+// --- Sessions ---
+
+const demoSessions: SessionListItem[] = [
+  {
+    sessionId: "sess_demo_1",
+    sessionExternalId: "sess-abc-123",
+    userEmail: "mauro@example.com",
+    userDisplayName: "Mauro Garcia",
+    model: "claude-opus-4-6",
+    source: "claude_code_otel",
+    provider: "anthropic",
+    projectSlug: "copilot-team",
+    eventCount: 24,
+    totalTokens: 48200,
+    totalCost: 82.40,
+    startedAt: new Date(Date.now() - 1000 * 60 * 30).toISOString(),
+    endedAt: new Date(Date.now() - 1000 * 60 * 5).toISOString(),
+    durationSeconds: 1500,
+  },
+  {
+    sessionId: "sess_demo_2",
+    sessionExternalId: "sess-def-456",
+    userEmail: "ana@example.com",
+    userDisplayName: "Ana Lopez",
+    model: "claude-sonnet-4-6",
+    source: "claude_code_otel",
+    provider: "anthropic",
+    projectSlug: "copilot-team",
+    eventCount: 12,
+    totalTokens: 18400,
+    totalCost: 12.60,
+    startedAt: new Date(Date.now() - 1000 * 60 * 120).toISOString(),
+    endedAt: new Date(Date.now() - 1000 * 60 * 90).toISOString(),
+    durationSeconds: 1800,
+  },
+  {
+    sessionId: "sess_demo_3",
+    sessionExternalId: "sess-ghi-789",
+    userEmail: "leo@example.com",
+    userDisplayName: "Leo Kim",
+    model: "gpt-4o",
+    source: "codex_cli",
+    provider: "openai",
+    projectSlug: "experiments",
+    eventCount: 8,
+    totalTokens: 9200,
+    totalCost: 4.20,
+    startedAt: new Date(Date.now() - 1000 * 60 * 60 * 4).toISOString(),
+    endedAt: null,
+    durationSeconds: 3600,
+  },
+];
+
+export type SessionsPageData = {
+  sessions: SessionListItem[];
+  mode: "live" | "demo";
+};
+
+export async function getSessions(
+  organizationSlug: string,
+  filters?: { userEmail?: string; projectSlug?: string },
+): Promise<SessionsPageData> {
+  const params = new URLSearchParams();
+  params.set("organization_slug", organizationSlug);
+  params.set("limit", "50");
+  if (filters?.userEmail) params.set("user_email", filters.userEmail);
+  if (filters?.projectSlug) params.set("project_slug", filters.projectSlug);
+
+  const sessions = await safeFetch<SessionListItem[]>(
+    `${env.ingestApiUrl}/api/v1/sessions?${params.toString()}`,
+    { parse: (value) => sessionListItemSchema.array().parse(value) },
+  );
+
+  if (!sessions) {
+    return { sessions: demoSessions, mode: "demo" };
+  }
+
+  return { sessions, mode: "live" };
+}
+
+// --- Users ---
+
+const demoUsers: UserUsageItem[] = [
+  {
+    userId: "usr_demo_1",
+    email: "mauro@example.com",
+    displayName: "Mauro Garcia",
+    totalSessions: 42,
+    totalTokens: 342540,
+    totalCost: 432.18,
+    lastActive: new Date(Date.now() - 1000 * 60 * 5).toISOString(),
+    topModels: ["claude-opus-4-6", "claude-sonnet-4-6"],
+  },
+  {
+    userId: "usr_demo_2",
+    email: "ana@example.com",
+    displayName: "Ana Lopez",
+    totalSessions: 28,
+    totalTokens: 124800,
+    totalCost: 118.64,
+    lastActive: new Date(Date.now() - 1000 * 60 * 90).toISOString(),
+    topModels: ["claude-sonnet-4-6"],
+  },
+  {
+    userId: "usr_demo_3",
+    email: "leo@example.com",
+    displayName: "Leo Kim",
+    totalSessions: 15,
+    totalTokens: 69440,
+    totalCost: 62.24,
+    lastActive: new Date(Date.now() - 1000 * 60 * 60 * 4).toISOString(),
+    topModels: ["gpt-4o", "gemini-2.5-pro"],
+  },
+];
+
+export type UsersPageData = {
+  users: UserUsageItem[];
+  mode: "live" | "demo";
+};
+
+export async function getUsersUsage(organizationSlug: string): Promise<UsersPageData> {
+  const users = await safeFetch<UserUsageItem[]>(
+    `${env.ingestApiUrl}/api/v1/users/usage?organization_slug=${organizationSlug}`,
+    { parse: (value) => userUsageItemSchema.array().parse(value) },
+  );
+
+  if (!users) {
+    return { users: demoUsers, mode: "demo" };
+  }
+
+  return { users, mode: "live" };
 }

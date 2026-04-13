@@ -31,22 +31,22 @@ export function EventsPagination({ eventCount, pageSize }: EventsPaginationProps
   const hasNext = eventCount >= pageSize;
 
   return (
-    <div className="flex items-center justify-between rounded-[28px] border border-white/10 bg-slate-900/70 px-5 py-3 shadow-glow">
+    <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-5 py-3 shadow-card">
       <button
         onClick={() => setPage(page - 1)}
         disabled={!hasPrev}
-        className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm font-medium text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-30"
+        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-30"
       >
         <ChevronLeft className="h-4 w-4" />
         Previous
       </button>
 
-      <span className="text-sm text-slate-400">Page {page + 1}</span>
+      <span className="text-sm text-slate-500">Page {page + 1}</span>
 
       <button
         onClick={() => setPage(page + 1)}
         disabled={!hasNext}
-        className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm font-medium text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-30"
+        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-30"
       >
         Next
         <ChevronRight className="h-4 w-4" />

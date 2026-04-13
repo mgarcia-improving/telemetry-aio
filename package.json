@@ -8,11 +8,17 @@
     "packages/*"
   ],
   "scripts": {
+    "dev": "concurrently --names api,web --prefix-colors cyan,green \"npm run dev:api\" \"npm run dev:web\"",
+    "dev:api": ".venv/bin/uvicorn app.main:app --reload --port 8000 --app-dir services/ingest",
     "dev:web": "npm run dev --workspace @telemetry-aio/web",
+    "setup": "bash scripts/setup.sh",
     "build:web": "npm run build --workspace @telemetry-aio/web",
     "lint:web": "npm run lint --workspace @telemetry-aio/web",
     "typecheck:web": "npm run typecheck --workspace @telemetry-aio/web",
     "typecheck:shared": "npm run typecheck --workspace @telemetry-aio/shared"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
   },
   "engines": {
     "node": ">=20.0.0"

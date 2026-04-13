@@ -12,13 +12,13 @@ type UsageOverviewChartProps = {
 
 export function UsageOverviewChart({ overview }: UsageOverviewChartProps) {
   return (
-    <div className="rounded-[28px] border border-white/10 bg-slate-900/70 p-6 shadow-glow">
+    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-card">
       <div className="mb-6 flex items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-white">Usage over time</h2>
-          <p className="text-sm text-slate-300">Tokens and spend across the selected time window.</p>
+          <h2 className="text-lg font-semibold text-slate-900">Usage over time</h2>
+          <p className="text-sm text-slate-500">Tokens and spend across the selected time window.</p>
         </div>
-        <div className="rounded-2xl border border-teal-500/20 bg-teal-500/10 px-3 py-2 text-xs font-medium text-teal-100">
+        <div className="rounded-xl border border-teal-500/20 bg-teal-50 px-3 py-2 text-xs font-medium text-teal-700">
           Real-time friendly
         </div>
       </div>
@@ -28,24 +28,24 @@ export function UsageOverviewChart({ overview }: UsageOverviewChartProps) {
           <AreaChart data={overview.points}>
             <defs>
               <linearGradient id="tokensFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#14b8a6" stopOpacity={0.55} />
-                <stop offset="95%" stopColor="#14b8a6" stopOpacity={0} />
+                <stop offset="5%" stopColor="#14b8a6" stopOpacity={0.3} />
+                <stop offset="95%" stopColor="#14b8a6" stopOpacity={0.02} />
               </linearGradient>
               <linearGradient id="costFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#22c55e" stopOpacity={0.45} />
-                <stop offset="95%" stopColor="#22c55e" stopOpacity={0} />
+                <stop offset="5%" stopColor="#22c55e" stopOpacity={0.25} />
+                <stop offset="95%" stopColor="#22c55e" stopOpacity={0.02} />
               </linearGradient>
             </defs>
-            <CartesianGrid stroke="rgba(148, 163, 184, 0.12)" strokeDasharray="3 3" vertical={false} />
+            <CartesianGrid stroke="#e2e8f0" strokeDasharray="3 3" vertical={false} />
             <XAxis dataKey="bucket" stroke="#94a3b8" tickLine={false} axisLine={false} />
             <YAxis yAxisId="tokens" stroke="#94a3b8" tickLine={false} axisLine={false} tickFormatter={(value) => formatNumber(Number(value))} />
             <YAxis yAxisId="cost" orientation="right" stroke="#94a3b8" tickLine={false} axisLine={false} tickFormatter={(value) => formatCurrency(Number(value))} />
             <Tooltip
               contentStyle={{
-                backgroundColor: "#020617",
-                border: "1px solid rgba(148, 163, 184, 0.18)",
-                borderRadius: 16,
-                color: "#e2e8f0",
+                backgroundColor: "#ffffff",
+                border: "1px solid #e2e8f0",
+                borderRadius: 12,
+                color: "#334155",
               }}
               formatter={(value: number, name: string) => {
                 if (name === "costUsd") {
