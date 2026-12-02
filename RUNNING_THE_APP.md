@@ -2,6 +2,8 @@
 
 This guide explains what the app does, how to run it locally, how the pieces fit together, and how to send telemetry into it.
 
+For the project overview, MVP scope, and the minimum environment-variable reference, see [README.md](README.md).
+
 ## What is in this repo
 
 - `apps/web`
