@@ -19,6 +19,10 @@ A multi-user telemetry platform for tracking LLM usage across CLI tools and APIs
 
 ## Local setup
 
+### Prerequisites
+
+- Node.js >=20.0.0 (see `engines` in `package.json`)
+
 ### 1. Install web dependencies
 
 ```bash
