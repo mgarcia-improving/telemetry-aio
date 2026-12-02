@@ -94,3 +94,13 @@ python services/ingest/tools/jsonl_forwarder.py \
 - Vercel for `apps/web`
 - Railway for `services/ingest` and Redis
 - Supabase for Postgres and magic-link auth
+
+## Checks
+
+Run these before opening a PR:
+
+```bash
+npm run lint:web
+npm run typecheck:web
+npm run typecheck:shared
+```
