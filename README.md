@@ -19,6 +19,8 @@ A multi-user telemetry platform for tracking LLM usage across CLI tools and APIs
 
 ## Local setup
 
+For a detailed walkthrough of running the full stack locally, see [RUNNING_THE_APP.md](RUNNING_THE_APP.md).
+
 ### 1. Install web dependencies
 
 ```bash
