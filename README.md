@@ -17,6 +17,13 @@ A multi-user telemetry platform for tracking LLM usage across CLI tools and APIs
 - Real-time analytics cards, charts, and recent event views
 - Spend-limit visualization without hard enforcement
 
+## Repository layout
+
+- `apps/web` — Next.js dashboard
+- `packages/shared` — shared TypeScript contracts
+- `services/ingest` — FastAPI ingestion service
+- `supabase/` — Postgres schema and migrations
+
 ## Local setup
 
 ### 1. Install web dependencies
