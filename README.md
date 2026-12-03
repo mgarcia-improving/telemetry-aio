@@ -47,6 +47,16 @@ pip install -e ./services/ingest
 uvicorn app.main:app --reload --app-dir services/ingest
 ```
 
+## Commands
+
+| Script | Description |
+| --- | --- |
+| `npm run dev:web` | Start the Next.js dashboard in development mode |
+| `npm run build:web` | Build the Next.js dashboard for production |
+| `npm run lint:web` | Lint the web workspace |
+| `npm run typecheck:web` | Type-check the web workspace |
+| `npm run typecheck:shared` | Type-check the shared package |
+
 ## Minimum environment variables
 
 ### Web
