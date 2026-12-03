@@ -1,5 +1,7 @@
 # telemetry-aio
 
+Telemetry ingest, storage, and dashboard for product analytics.
+
 A multi-user telemetry platform for tracking LLM usage across CLI tools and APIs, starting with Claude Code and expanding to Codex and Gemini.
 
 ## Architecture
