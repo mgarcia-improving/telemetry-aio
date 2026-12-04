@@ -2,6 +2,10 @@
 
 A multi-user telemetry platform for tracking LLM usage across CLI tools and APIs, starting with Claude Code and expanding to Codex and Gemini.
 
+## API
+
+- `GET /healthz` — liveness probe returning 200.
+
 ## Architecture
 
 - `apps/web` — Next.js dashboard with magic-link authentication flow and telemetry views
